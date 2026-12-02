@@ -12,15 +12,17 @@ services:
     network_mode: "host"
     volumes:
       - <Path>:/home/torq/torq.conf
+      - torq_export:/home/torq/torq-export
     extra_hosts:
       - "host.docker.internal:host-gateway"
   db:
     restart: always
-    image: "timescale/timescaledb:latest-pg14"
+    image: "timescale/timescaledb:latest-pg18"
     environment:
       POSTGRES_PASSWORD: "runningtorq" # Must match db password set above
     volumes:
-      - torq_db:/var/lib/postgresql/data
+      - torq_db_pg18:/var/lib/postgresql
     network_mode: "host"
 volumes:
-  torq_db:
+  torq_db_pg18:
+  torq_export:

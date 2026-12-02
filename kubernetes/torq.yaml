@@ -26,6 +26,9 @@ spec:
         - name: tlsvolume
           configMap:
             name: lnd-tls.cert
+        - name: exportvolume
+          persistentVolumeClaim:
+            claimName: torq-export-pv-claim
       containers:
         - name: vector
           image: "lncapital/torq:latest"
@@ -44,6 +47,8 @@ spec:
               mountPath: /app/lnd/macaroon
             - name: tlsvolume
               mountPath: /app/lnd/tls
+            - name: exportvolume
+              mountPath: /home/torq/torq-export
 ---
 apiVersion: v1
 kind: Service

@@ -8,4 +8,3 @@ data:
   POSTGRES_DB: "torqtimescaledb"
   POSTGRES_USER: "<torq-user>"
   POSTGRES_PASSWORD: "<torq-pass>"
-  PGDATA: "/var/lib/postgresql/data/pgdata"

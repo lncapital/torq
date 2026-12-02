@@ -1,7 +1,7 @@
 kind: PersistentVolumeClaim
 apiVersion: v1
 metadata:
-  name: torq-timescaledb-pv-claim
+  name: torq-timescaledb-pv-claim-pg18
 spec:
   storageClassName: default
   accessModes:
