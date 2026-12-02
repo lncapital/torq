@@ -21,6 +21,9 @@ Whether you're running a small or a large node, Torq can help you optimize its p
 
 ## Quick start
 
+Torq `v4.0.0` and up requires PostgreSQL 18+ and TimescaleDB 2.x. The provided docker compose files and examples below already use it.
+If you are upgrading an existing installation that uses PostgreSQL 14, see [Upgrading from PostgreSQL 14](#upgrading-from-postgresql-14).
+
 ### Docker compose
 To install Torq via docker compose:
 
@@ -41,8 +44,10 @@ Then make sure to allow docker bridge network traffic i.e. `sudo ufw allow from 
 To run the database via host network:
 
 ```sh
-podman run -d --name torqdb --network=host -v torq_db:/var/lib/postgresql/data -e POSTGRES_PASSWORD="<YourPostgresPasswordHere>" timescale/timescaledb:latest-pg14
+podman run -d --name torqdb --network=host -v torq_db:/var/lib/postgresql -e POSTGRES_PASSWORD="<YourPostgresPasswordHere>" timescale/timescaledb:latest-pg18
 ```
+
+> **Note:** this is for a new installation. If you already have a `torq_db` volume from PostgreSQL 14 (the previous example used `latest-pg14`), do not reuse it: PostgreSQL 18 cannot use PostgreSQL 14 data. Start the new Torq version instead and follow the upgrade guide it shows, which moves your data to a new volume.
 
 To run Torq via host network:
 
@@ -57,6 +62,22 @@ podman run -d --name torq --network=host -v ~/.torq/torq.conf:/home/torq/torq.co
 
 We shared templates for CRDs in folder [kubernetes](./kubernetes).
 This folder also has its own [readme](./kubernetes/README.md).
+
+### Upgrading from PostgreSQL 14
+
+Torq v4 needs PostgreSQL 18. Older installs used `timescale/timescaledb:latest-pg14`.
+
+When an old install is updated to v4, Torq starts in a maintenance mode (it does not crash-loop) and shows the upgrade guide in the browser:
+ - Export your data (Full or Essentials).
+ - Start a new PostgreSQL 18 database on a **new volume**.
+ - Import the export.
+
+Node credentials (macaroons, TLS certificates, keys, RPC passwords) are not exported. After the import re-add them and activate each node (nodes configured in the Torq config file reconnect automatically).
+
+Keep the old PostgreSQL 14 volume until the import is verified, it is your rollback. Never mount a PostgreSQL 14 volume in a PostgreSQL 18 container.
+The old volume is not removed by `delete-torq` (that only removes the volumes in the compose file). Find it with `docker volume ls` and remove it yourself when you no longer need it.
+
+For Kubernetes see the [Kubernetes readme](./kubernetes/README.md).
 
 ### Network
 
@@ -93,6 +114,7 @@ It is also possible not to use a TOML configuration file and use command like pa
  - **--torq.network-interface**: (optional) The network interface to serve the HTTP API (default: "0.0.0.0")
  - **--torq.port**: (optional) Port to serve the HTTP API (default: "8080")
  - **--torq.pprof.path**: (optional) When pprof path is set then pprof is loaded when Torq boots. (example: ":6060"). **See Note**
+ - **--torq.export-dir**: (optional) Directory where database exports are saved on the Torq machine, used when moving or upgrading the database (default: "torq-export" in the home directory of the user running Torq, "/home/torq/torq-export" in the container image)
  - **--torq.prometheus.path**: (optional) When prometheus path is set then prometheus is loaded when Torq boots. (example: "localhost:7070"). **See Note**
  - **--torq.gin-log-style**: GIN request log style (json|text) (default: "json")
  - **--torq.debuglevel**: (optional) Specify different debug levels (panic|fatal|error|warn|info|debug|trace) (default: "info")
@@ -181,6 +203,8 @@ You will have to have RUST active and also specify  `--grpc-port` which should g
 You need to provide these certificates once Torq is running (or as boot parameter or in the configuration file)
 
 ## Compatibility
+
+Torq `v4.0.0` and up are compatible with `CLN v26.06.*` and `LND v0.21.*`
 
 Torq `v3.2.0` and up are compatible with `CLN v26.06.*` and `LND v0.21.*`
 

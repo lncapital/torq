@@ -1,0 +1,14 @@
+# Optional: storage for database exports made in the Torq maintenance screen (moving/upgrading the database).
+# Without it an export saved in the pod is lost when the pod is replaced (download it to your computer instead).
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: torq-export-pv-claim
+spec:
+  storageClassName: default
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      # Set size according to your database export needs. Must be at least the size of the database.
+      storage: 100Gi
